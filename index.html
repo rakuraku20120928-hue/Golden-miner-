@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>課堂雙重挑戰：黃金礦工（美術大升級版）</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: radial-gradient(circle at 20% 20%, #fef3c7 0%, #fde68a 45%, #f59e0b 100%);
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+        .game-shell {
+            box-shadow: 0 22px 50px rgba(120, 53, 15, 0.32), inset 0 2px 0 rgba(255,255,255,0.8);
+        }
+        .game-btn {
+            position: relative;
+            transition: transform 0.07s cubic-bezier(.2,.8,.4,1), box-shadow 0.07s ease, filter 0.1s ease;
+            border-width: 3px;
+            overflow: hidden;
+        }
+        .game-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 44%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.05) 100%);
+            pointer-events: none;
+        }
+        .game-btn:active, .game-btn.active {
+            transform: translateY(5px) scale(0.97);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.28) !important;
+            filter: brightness(1.09);
+        }
+        .game-btn:disabled {
+            opacity: 0.45;
+            filter: grayscale(0.65);
+            transform: none !important;
+            cursor: not-allowed;
+        }
+        .btn-phone {
+            background: linear-gradient(180deg, #60a5fa 0%, #2563eb 65%, #1d4ed8 100%);
+            border-color: #1e3a8a;
+            box-shadow: 0 6px 0 #172554, 0 10px 18px rgba(37, 99, 235, 0.35);
+        }
+        .btn-mine {
+            background: linear-gradient(180deg, #f472b6 0%, #db2777 65%, #be185d 100%);
+            border-color: #831843;
+            box-shadow: 0 6px 0 #500724, 0 10px 18px rgba(219, 39, 119, 0.35);
+        }
+        .btn-throw {
+            background: linear-gradient(180deg, #ca8a04 0%, #854d0e 65%, #713f12 100%);
+            border-color: #422006;
+            box-shadow: 0 5px 0 #291303, 0 8px 14px rgba(113, 63, 18, 0.38);
+        }
+        .btn-throw.ready-glow {
+            animation: readyPulse 1.15s infinite ease-in-out;
+        }
+        .btn-python {
+            background: linear-gradient(180deg, #fef08a 0%, #eab308 55%, #b45309 100%);
+            border-color: #713f12;
+            color: #422006;
+            box-shadow: 0 5px 0 #451a03, 0 8px 16px rgba(234, 179, 8, 0.45);
+        }
+        .btn-python.python-ready-glow {
+            animation: pythonPulse 0.9s infinite ease-in-out;
+        }
+        @keyframes pythonPulse {
+            0%, 100% { box-shadow: 0 5px 0 #451a03, 0 0 0 0 rgba(250, 204, 21, 0.9); filter: brightness(1.0); }
+            50% { box-shadow: 0 5px 0 #451a03, 0 0 22px 6px rgba(253, 224, 71, 0.95); filter: brightness(1.15); }
+        }
+        .btn-truck {
+            background: linear-gradient(180deg, #f87171 0%, #dc2626 60%, #991b1b 100%);
+            border-color: #7f1d1d;
+            box-shadow: 0 5px 0 #450a0a, 0 8px 14px rgba(185, 28, 28, 0.42);
+        }
+        @keyframes readyPulse {
+            0%, 100% { box-shadow: 0 5px 0 #291303, 0 0 0 0 rgba(250, 204, 21, 0.7); }
+            50% { box-shadow: 0 5px 0 #291303, 0 0 16px 4px rgba(250, 204, 21, 0.85); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            12% { transform: translate(-9px, 6px) rotate(-1.5deg); }
+            24% { transform: translate(9px, -7px) rotate(1.5deg); }
+            36% { transform: translate(-7px, -4px) rotate(-1deg); }
+            48% { transform: translate(7px, 5px) rotate(1deg); }
+            64% { transform: translate(-4px, 3px) rotate(-0.5deg); }
+            80% { transform: translate(4px, -2px) rotate(0.4deg); }
+        }
+        .shake-anim {
+            animation: shake 0.48s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes flashBg {
+            0% { background: rgba(255, 255, 255, 0.96); }
+            40% { background: rgba(254, 240, 138, 0.72); }
+            100% { background: rgba(255, 255, 255, 0); }
+        }
+        .flash-overlay {
+            animation: flashBg 0.55s ease-out forwards;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.45) translateY(20px); opacity: 0; }
+            70% { transform: scale(1.07) translateY(-4px); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .pop-in {
+            animation: popIn 0.28s cubic-bezier(.2,.9,.3,1.2) forwards;
+        }
+        .hud-gloss {
+            background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
+            box-shadow: inset 0 2px 0 rgba(255,255,255,0.85), 0 3px 6px rgba(120,53,15,0.12);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col items-center justify-center p-1.5 sm:p-3">
+
+    <!-- 遊戲主容器 -->
+    <div id="game-wrapper" class="game-shell relative w-full max-w-4xl h-full max-h-[880px] bg-[#fffbeb] rounded-3xl border-[5px] border-amber-900/80 flex flex-col overflow-hidden">
+
+        <!-- 閃光特效層 -->
+        <div id="flash-layer" class="hidden absolute inset-0 pointer-events-none z-50"></div>
+
+        <!-- 頂部狀態列 -->
+        <div class="hud-gloss border-b-4 border-amber-900/25 px-3 py-2 flex items-center justify-between gap-2 z-20 shrink-0">
+            <!-- 分數與彈藥 -->
+            <div class="flex items-center gap-2.5 sm:gap-3.5">
+                <div class="bg-white/85 border-2 border-amber-700/40 rounded-2xl px-2.5 py-0.5 shadow-sm">
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-[10px] font-black text-amber-700">總分</span>
+                        <span id="score-display" class="text-xl sm:text-2xl font-black text-amber-950 leading-none tabular-nums">0</span>
+                    </div>
+                    <div class="text-[10px] font-bold text-amber-700/80 leading-tight">最高: <span id="best-display">0</span></div>
+                </div>
+                <!-- 礦(屎)彈藥指示 -->
+                <div id="ammo-pill" class="flex items-center gap-1.5 bg-gradient-to-b from-amber-700 to-amber-900 border-2 border-amber-950 rounded-2xl px-2.5 py-1 shadow-inner">
+                    <span class="text-base sm:text-lg drop-shadow">💩</span>
+                    <span class="text-sm sm:text-base font-black text-yellow-200 tabular-nums" id="ammo-display">0</span>
+                </div>
+                <!-- 黃金巨蟒進度與彈藥指示 -->
+                <div id="python-hud" class="hidden sm:flex flex-col bg-gradient-to-b from-yellow-50 to-amber-100 border-2 border-amber-600/80 rounded-2xl px-2.5 py-0.5 shadow-sm min-w-[118px]">
+                    <div class="flex items-center justify-between text-[10px] font-black text-amber-950 leading-tight">
+                        <span>🐍 巨蟒進度</span>
+                        <span id="python-progress-text" class="tabular-nums">0/100</span>
+                    </div>
+                    <div class="w-full h-2 bg-amber-200/80 rounded-full overflow-hidden border border-amber-700/30 mt-0.5">
+                        <div id="python-progress-bar" class="h-full w-0 bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-500 transition-all duration-150"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 狀態燈號膠囊 -->
+            <div id="status-badge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-black border-[3px] shadow-sm flex items-center gap-1.5 transition-all duration-150 bg-emerald-100 border-emerald-600 text-emerald-800">
+                <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <span id="status-text">安全寫板書</span>
+            </div>
+
+            <!-- 愛心與靜音 -->
+            <div class="flex items-center gap-1.5">
+                <div id="hearts-container" class="flex items-center gap-0.5 bg-white/75 border-2 border-amber-700/25 rounded-full px-2 py-0.5 text-base sm:text-lg shadow-sm">
+                    <span>❤️</span><span>❤️</span><span>❤️</span>
+                </div>
+                <button id="mute-btn" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white border-2 border-amber-700/40 shadow-sm flex items-center justify-center text-base sm:text-lg hover:bg-amber-50 active:scale-95 transition" title="靜音開關">
+                    🔊
+                </button>
+            </div>
+        </div>
+
+        <!-- 中央遊戲畫布區 -->
+        <div class="relative flex-1 w-full bg-[#fef3c7] overflow-hidden" id="canvas-container">
+            <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+
+            <!-- 浮動連擊與雙倍提示 -->
+            <div id="combo-badge" class="hidden absolute top-3 left-3 bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-400 text-white px-3.5 py-1 rounded-full font-black text-xs sm:text-sm shadow-lg border-2 border-white transform -rotate-3 tracking-wide drop-shadow">
+                🔥 雙重作戰 ×2!
+            </div>
+
+            <!-- 手機版黃金巨蟒進度條 -->
+            <div class="sm:hidden absolute top-3 right-3 bg-white/90 border-2 border-amber-600 rounded-xl px-2 py-1 shadow-md z-10 min-w-[94px]">
+                <div class="flex justify-between text-[9px] font-black text-amber-950 leading-none mb-0.5">
+                    <span>🐍巨蟒</span>
+                    <span id="python-progress-text-mobile" class="tabular-nums">0/100</span>
+                </div>
+                <div class="w-full h-1.5 bg-amber-200 rounded-full overflow-hidden">
+                    <div id="python-progress-bar-mobile" class="h-full w-0 bg-gradient-to-r from-amber-400 to-yellow-300"></div>
+                </div>
+            </div>
+
+            <!-- 老師抓包對話框 -->
+            <div id="teacher-bubble" class="hidden absolute top-8 left-1/2 -translate-x-1/2 w-[90%] max-w-sm bg-white border-[4px] border-red-600 rounded-2xl px-4 py-2.5 shadow-2xl z-30 text-center pop-in">
+                <div id="teacher-bubble-tag" class="text-xs font-black text-red-600 mb-0.5 tracking-wide">⚠️ 被抓包了！警告 -1</div>
+                <div id="teacher-dialogue" class="text-base sm:text-lg font-black text-gray-900">「站起來！你在摳什麼？」</div>
+            </div>
+
+            <!-- 主角大叫漫畫框 -->
+            <div id="scream-bubble" class="hidden absolute bottom-20 left-1/2 -translate-x-1/2 bg-gradient-to-b from-yellow-200 to-yellow-400 border-[4px] border-black rounded-2xl px-5 py-1.5 shadow-2xl z-30 font-black text-xl sm:text-2xl text-red-600 pop-in whitespace-nowrap transform -rotate-2">
+                啊——！！
+            </div>
+
+            <!-- 屁股癢度條 -->
+            <div class="absolute bottom-2 left-3 right-3 flex items-center gap-2.5 bg-white/90 backdrop-blur-md border-[3px] border-amber-800/40 rounded-2xl px-3 py-1.5 shadow-lg pointer-events-none z-10">
+                <span class="text-xl drop-shadow-sm" id="itch-icon">🍑</span>
+                <div class="flex-1 flex flex-col">
+                    <div class="flex justify-between text-[11px] font-black text-amber-950 mb-0.5">
+                        <span>黃金礦工・屁股癢度</span>
+                        <span id="itch-text">舒服 ~</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-amber-100 rounded-full overflow-hidden border-2 border-amber-800/30 shadow-inner">
+                        <div id="itch-bar" class="h-full w-1/5 bg-gradient-to-r from-emerald-400 via-yellow-400 to-red-500 transition-all duration-100 rounded-full relative"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 開始遊戲覆蓋層 -->
+            <div id="start-screen" class="absolute inset-0 bg-amber-950/65 backdrop-blur-sm flex items-center justify-center p-3 z-40">
+                <div class="bg-gradient-to-b from-white to-amber-50 rounded-3xl border-[5px] border-amber-500 shadow-2xl p-5 w-full max-w-md text-center pop-in relative overflow-hidden">
+                    <div class="inline-block bg-gradient-to-r from-amber-400 to-yellow-300 border-2 border-amber-800 text-amber-950 text-[11px] font-black px-3 py-0.5 rounded-full mb-1.5 shadow-sm">
+                        ✨ 動畫教室美術大升級版
+                    </div>
+                    <div class="text-4xl mb-1 drop-shadow">💇‍♂️💛📱💩🚚</div>
+                    <h1 class="text-2xl sm:text-3xl font-black text-amber-950 leading-tight mb-0.5">黃金礦工：課堂大作戰</h1>
+                    <p class="text-xs sm:text-sm font-bold text-pink-600 mb-3">飛機頭黃衣少年 × 丟礦 × 自爆卡車</p>
+
+                    <div class="bg-amber-100/75 rounded-2xl border-2 border-amber-300 p-3 text-left text-xs text-amber-950 space-y-1.5 mb-4 shadow-inner">
+                        <div class="flex items-start gap-2">
+                            <span>📱</span>
+                            <span>長按 <b>偷滑手機</b> (<kbd class="px-1 bg-white border border-amber-400 rounded font-bold">Z</kbd>/<kbd class="px-1 bg-white border border-amber-400 rounded font-bold">A</kbd>/<kbd class="px-1 bg-white border border-amber-400 rounded font-bold">←</kbd>) 賺快樂分</span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <span>⛏️</span>
+                            <span>長按 <b>偷挖礦</b> (<kbd class="px-1 bg-white border border-amber-400 rounded font-bold">X</kbd>/<kbd class="px-1 bg-white border border-amber-400 rounded font-bold">D</kbd>/<kbd class="px-1 bg-white border border-amber-400 rounded font-bold">→</kbd>) 止癢並累積 <b>💩 彈藥</b></span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <span>💩</span>
+                            <span><b>丟礦(屎)</b> (<kbd class="px-1 bg-white border border-amber-400 rounded font-bold">C</kbd>/<kbd class="px-1 bg-white border border-amber-400 rounded font-bold">Space</kbd>/<kbd class="px-1 bg-white border border-amber-400 rounded font-bold">↑</kbd>) 命中老師讓其 <b>麻痺 2 秒</b>！</span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <span>🐍</span>
+                            <span><b>黃金巨蟒(長條屎)</b> (<kbd class="px-1 bg-white border border-amber-400 rounded font-bold">F</kbd>/<kbd class="px-1 bg-white border border-amber-400 rounded font-bold">W</kbd>) 每挖 <b>100 顆</b>獲得 1 條，命中讓老師<b>昏倒 10 秒</b>！</span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <span>💥</span>
+                            <span><b>自爆卡車</b> (<kbd class="px-1 bg-white border border-amber-400 rounded font-bold">E</kbd>/<kbd class="px-1 bg-white border border-amber-400 rounded font-bold">Shift</kbd>/<kbd class="px-1 bg-white border border-amber-400 rounded font-bold">↓</kbd>) 召喚卡車<b>拖旁邊同學一起被抓</b>！</span>
+                        </div>
+                    </div>
+
+                    <button id="start-btn" class="w-full py-3 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 border-b-[5px] border-emerald-900 text-white font-black text-xl shadow-lg hover:brightness-105 active:translate-y-1 transition-all">
+                        黃金礦工，開始上課！
+                    </button>
+                </div>
+            </div>
+
+            <!-- 遊戲結束覆蓋層 -->
+            <div id="gameover-screen" class="hidden absolute inset-0 bg-amber-950/70 backdrop-blur-sm flex items-center justify-center p-3 z-40">
+                <div class="bg-gradient-to-b from-white to-amber-50 rounded-3xl border-[5px] border-red-500 shadow-2xl p-5 w-full max-w-md text-center pop-in">
+                    <div id="end-icon" class="text-5xl mb-1 drop-shadow">📋</div>
+                    <h2 id="end-heading" class="text-2xl font-black text-red-600 mb-1">記滿三次警告！</h2>
+                    <div class="inline-block bg-gradient-to-r from-amber-200 to-yellow-100 border-2 border-amber-500 text-amber-950 font-black px-3 py-1 rounded-full text-xs sm:text-sm mb-1 shadow-sm">
+                        角色：黃金礦工 ｜ 稱號：<span id="end-title">教室影帝</span>
+                    </div>
+                    <div id="end-reason" class="text-xs font-bold text-gray-600 mb-3">死因：普通被抓</div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                        <div class="bg-amber-50 rounded-xl border-2 border-amber-300 p-2 shadow-sm">
+                            <div class="text-[10px] font-bold text-amber-700">最終分數</div>
+                            <div id="end-score" class="text-lg font-black text-amber-950">0</div>
+                        </div>
+                        <div class="bg-pink-50 rounded-xl border-2 border-pink-300 p-2 shadow-sm">
+                            <div class="text-[10px] font-bold text-pink-700">累積挖礦</div>
+                            <div id="end-mine-count" class="text-lg font-black text-pink-950">0</div>
+                        </div>
+                        <div class="bg-yellow-50 rounded-xl border-2 border-yellow-400 p-2 shadow-sm">
+                            <div class="text-[10px] font-bold text-yellow-800">命中老師</div>
+                            <div id="end-throw-hits" class="text-lg font-black text-yellow-950">0 次</div>
+                        </div>
+                        <div class="bg-red-50 rounded-xl border-2 border-red-300 p-2 shadow-sm">
+                            <div class="text-[10px] font-bold text-red-700">拖下水同學</div>
+                            <div id="end-dragged" class="text-lg font-black text-red-950">0 位</div>
+                        </div>
+                    </div>
+
+                    <button id="restart-btn" class="w-full py-3 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-600 border-b-[5px] border-orange-900 text-white font-black text-xl shadow-lg hover:brightness-105 active:translate-y-1 transition-all">
+                        再玩一次！
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部操作區 -->
+        <div class="hud-gloss border-t-4 border-amber-900/25 p-2 sm:p-3 grid grid-cols-12 gap-2 sm:gap-3 shrink-0 z-20">
+            <div class="col-span-7 sm:col-span-7 grid grid-cols-2 gap-2">
+                <button id="btn-phone" class="game-btn btn-phone rounded-2xl py-3 sm:py-3.5 px-1 text-white flex flex-col items-center justify-center gap-0.5">
+                    <span class="text-2xl sm:text-3xl pointer-events-none drop-shadow">📱</span>
+                    <span class="font-black text-sm sm:text-base pointer-events-none tracking-wide">偷滑手機</span>
+                    <span class="text-[9px] sm:text-[10px] font-bold text-blue-50 bg-blue-950/45 px-2 py-0.5 rounded-full pointer-events-none">Z / A / ←</span>
+                </button>
+                <button id="btn-mine" class="game-btn btn-mine rounded-2xl py-3 sm:py-3.5 px-1 text-white flex flex-col items-center justify-center gap-0.5">
+                    <span class="text-2xl sm:text-3xl pointer-events-none drop-shadow">⛏️🍑</span>
+                    <span class="font-black text-sm sm:text-base pointer-events-none tracking-wide">偷挖礦</span>
+                    <span class="text-[9px] sm:text-[10px] font-bold text-pink-50 bg-pink-950/45 px-2 py-0.5 rounded-full pointer-events-none">X / D / →</span>
+                </button>
+            </div>
+            <div class="col-span-5 sm:col-span-5 grid grid-rows-2 gap-1.5">
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button id="btn-throw" class="game-btn btn-throw rounded-xl py-1 px-1 text-white flex items-center justify-center gap-0.5" disabled>
+                        <span class="text-sm sm:text-base pointer-events-none drop-shadow">💩</span>
+                        <span class="font-black text-[11px] sm:text-xs pointer-events-none">丟礦(<span id="btn-ammo">0</span>)</span>
+                        <span class="hidden md:inline text-[9px] font-bold bg-black/35 px-1 rounded pointer-events-none">C</span>
+                    </button>
+                    <button id="btn-python" class="game-btn btn-python rounded-xl py-1 px-1 flex items-center justify-center gap-0.5" disabled>
+                        <span class="text-sm sm:text-base pointer-events-none drop-shadow">🐍</span>
+                        <span class="font-black text-[11px] sm:text-xs pointer-events-none">黃金巨蟒(<span id="btn-python-ammo">0</span>)</span>
+                        <span class="hidden md:inline text-[9px] font-bold bg-amber-950/25 px-1 rounded pointer-events-none">F</span>
+                    </button>
+                </div>
+                <button id="btn-truck" class="game-btn btn-truck rounded-xl py-1 px-1 text-white flex items-center justify-center gap-1">
+                    <span class="text-base sm:text-lg pointer-events-none drop-shadow">💥🚚</span>
+                    <span class="font-black text-xs sm:text-sm pointer-events-none">自爆卡車</span>
+                    <span class="hidden sm:inline text-[9px] font-bold bg-black/35 px-1.5 rounded pointer-events-none">E</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 音效系統 (Web Audio API)
+        // ==========================================
+        class SoundFX {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+            playTone(freq, type, duration, vol = 0.1, slideFreq = null) {
+                if (this.muted || !this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                if (slideFreq) {
+                    osc.frequency.exponentialRampToValueAtTime(slideFreq, this.ctx.currentTime + duration);
+                }
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            }
+            playPhoneTap() { this.playTone(580, 'sine', 0.06, 0.05, 760); }
+            playMinePop() { this.playTone(320 + Math.random() * 120, 'triangle', 0.09, 0.08, 620); }
+            playWarning() {
+                this.playTone(660, 'sine', 0.12, 0.12);
+                setTimeout(() => this.playTone(880, 'sine', 0.16, 0.12), 110);
+            }
+            playFakeWarning() { this.playTone(500, 'triangle', 0.08, 0.08, 420); }
+            playItchAlert() { this.playTone(400, 'square', 0.07, 0.03, 480); }
+            playScream() {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const lfo = this.ctx.createOscillator();
+                const lfoGain = this.ctx.createGain();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(920, now);
+                osc.frequency.exponentialRampToValueAtTime(340, now + 0.55);
+                lfo.frequency.setValueAtTime(22, now);
+                lfoGain.gain.setValueAtTime(38, now);
+                lfo.connect(lfoGain);
+                lfoGain.connect(osc.frequency);
+                gain.gain.setValueAtTime(0.16, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now); lfo.start(now);
+                osc.stop(now + 0.6); lfo.stop(now + 0.6);
+            }
+            playThrow() { this.playTone(300, 'sine', 0.28, 0.12, 920); }
+            playStunHit() {
+                this.playTone(180, 'square', 0.1, 0.18, 80);
+                for (let i = 0; i < 6; i++) {
+                    setTimeout(() => this.playTone(750 + Math.random() * 500, 'sawtooth', 0.06, 0.07, 300), i * 85);
+                }
+            }
+            playPythonLaunch() {
+                // 低音呼嘯 + 閃亮滑音
+                this.playTone(110, 'sawtooth', 0.45, 0.18, 420);
+                this.playTone(520, 'triangle', 0.35, 0.12, 1280);
+            }
+            playPythonKO() {
+                // 誇張重擊 + 昏倒下降滑音 + 金色閃星
+                this.playTone(95, 'sawtooth', 0.45, 0.24, 30);
+                this.playTone(220, 'square', 0.25, 0.16, 65);
+                setTimeout(() => this.playTone(880, 'sine', 0.55, 0.11, 220), 120);
+                for (let i = 0; i < 5; i++) {
+                    setTimeout(() => this.playTone(1100 + i * 140, 'triangle', 0.12, 0.07, 1500), i * 90);
+                }
+            }
+            playTruckBoom() {
+                this.playTone(260, 'sawtooth', 0.35, 0.14);
+                this.playTone(330, 'sawtooth', 0.35, 0.14);
+                setTimeout(() => {
+                    this.playTone(140, 'sawtooth', 0.5, 0.22, 35);
+                    this.playTone(90, 'square', 0.6, 0.18, 28);
+                }, 420);
+            }
+        }
+        const sfx = new SoundFX();
+
+        // ==========================================
+        // 2. 遊戲狀態與變數
+        // ==========================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('canvas-container');
+
+        const UI = {
+            score: document.getElementById('score-display'),
+            best: document.getElementById('best-display'),
+            ammo: document.getElementById('ammo-display'),
+            btnAmmo: document.getElementById('btn-ammo'),
+            btnPythonAmmo: document.getElementById('btn-python-ammo'),
+            pythonProgressText: document.getElementById('python-progress-text'),
+            pythonProgressBar: document.getElementById('python-progress-bar'),
+            pythonProgressTextMobile: document.getElementById('python-progress-text-mobile'),
+            pythonProgressBarMobile: document.getElementById('python-progress-bar-mobile'),
+            hearts: document.getElementById('hearts-container'),
+            statusBadge: document.getElementById('status-badge'),
+            statusDot: document.getElementById('status-dot'),
+            statusText: document.getElementById('status-text'),
+            comboBadge: document.getElementById('combo-badge'),
+            teacherBubble: document.getElementById('teacher-bubble'),
+            teacherBubbleTag: document.getElementById('teacher-bubble-tag'),
+            teacherDialogue: document.getElementById('teacher-dialogue'),
+            screamBubble: document.getElementById('scream-bubble'),
+            itchBar: document.getElementById('itch-bar'),
+            itchText: document.getElementById('itch-text'),
+            itchIcon: document.getElementById('itch-icon'),
+            startScreen: document.getElementById('start-screen'),
+            gameoverScreen: document.getElementById('gameover-screen'),
+            endIcon: document.getElementById('end-icon'),
+            endHeading: document.getElementById('end-heading'),
+            endTitle: document.getElementById('end-title'),
+            endReason: document.getElementById('end-reason'),
+            endScore: document.getElementById('end-score'),
+            endMineCount: document.getElementById('end-mine-count'),
+            endThrowHits: document.getElementById('end-throw-hits'),
+            endDragged: document.getElementById('end-dragged'),
+            btnPhone: document.getElementById('btn-phone'),
+            btnMine: document.getElementById('btn-mine'),
+            btnThrow: document.getElementById('btn-throw'),
+            btnPython: document.getElementById('btn-python'),
+            btnTruck: document.getElementById('btn-truck'),
+            muteBtn: document.getElementById('mute-btn'),
+            wrapper: document.getElementById('game-wrapper'),
+            flashLayer: document.getElementById('flash-layer')
+        };
+
+        const DIALOGUES_BOTH = [
+            "「黃金礦工！一手手機一手挖礦太囂張！」",
+            "「你在桌下開挖土機兼打電動嗎？」"
+        ];
+        const DIALOGUES_PHONE = [
+            "「黃金礦工！手機交出來！」",
+            "「螢幕光亮到照亮你飛機頭了！」"
+        ];
+        const DIALOGUES_MINE = [
+            "「黃金礦工！站起來你在摳什麼？！」",
+            "「課堂上不要進行採礦作業！」"
+        ];
+        const DIALOGUES_ITCH = [
+            "「你在那邊扭來扭去幹嘛！出來罰站！」"
+        ];
+        const DIALOGUES_TRUCK = [
+            "「全班都在搞什麼！誰開卡車進教室？！」"
+        ];
+
+        function createClassmates() {
+            return [
+                { id: 0, name: '阿呆', relX: -0.32, shirt: '#10b981', shirtDark: '#047857', hair: '#451a03', style: 'bowl', action: 'idle', timer: 1.5, caught: false },
+                { id: 1, name: '小胖', relX: 0.32, shirt: '#8b5cf6', shirtDark: '#6d28d9', hair: '#1f2937', style: 'spiky', action: 'idle', timer: 2.0, caught: false }
+            ];
+        }
+
+        // 陽光浮塵粒子
+        const dustMotes = Array.from({ length: 24 }, () => ({
+            x: Math.random(),
+            y: Math.random(),
+            r: 1.5 + Math.random() * 2.5,
+            speed: 0.015 + Math.random() * 0.025,
+            phase: Math.random() * Math.PI * 2
+        }));
+
+        let state = {
+            mode: 'start',
+            score: 0,
+            bestScore: Number(localStorage.getItem('classroom_goldminer_best') || 0),
+            hearts: 3,
+            mineCount: 0,
+            totalOreMined: 0,
+            pythonAmmo: 0,
+            pythonHits: 0,
+            mineProgress: 0,
+            mineAmmo: 1,
+            throwHits: 0,
+            mineCombo: 0,
+            itch: 15,
+            deathReason: '普通被抓',
+            draggedCount: 0,
+            isPhone: false,
+            isMine: false,
+            teacherState: 'writing',
+            teacherTimer: 2.5,
+            stunTimer: 0,
+            teacherStunTimer: 0,
+            teacherIsKO: false,
+            chalkX: 0,
+            caughtCooldown: 0,
+            projectiles: [],
+            pythonProjectiles: [],
+            shockwaves: [],
+            splats: [],
+            truckActive: false,
+            truckX: -320,
+            truckTimer: 0,
+            classmates: createClassmates(),
+            particles: [],
+            floatTexts: [],
+            phoneTick: 0,
+            mineTick: 0,
+            itchPenaltyTick: 0,
+            animTime: 0,
+            lastTime: 0
+        };
+
+        UI.best.textContent = state.bestScore;
+
+        // ==========================================
+        // 3. 畫布自適應尺寸
+        // ==========================================
+        let cw = 600, ch = 500;
+        function resizeCanvas() {
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            cw = rect.width;
+            ch = rect.height;
+            canvas.width = cw * dpr;
+            canvas.height = ch * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // ==========================================
+        // 4. 控制輸入處理
+        // ==========================================
+        function setPhone(active) {
+            if (state.mode !== 'playing') { state.isPhone = false; return; }
+            state.isPhone = active;
+            UI.btnPhone.classList.toggle('active', active);
+        }
+        function setMine(active) {
+            if (state.mode !== 'playing') { state.isMine = false; return; }
+            state.isMine = active;
+            UI.btnMine.classList.toggle('active', active);
+            if (!active) state.mineCombo = 0;
+        }
+        function updateAmmoUI() {
+            UI.ammo.textContent = state.mineAmmo;
+            UI.btnAmmo.textContent = state.mineAmmo;
+            const disabled = (state.mineAmmo <= 0 || state.mode !== 'playing');
+            UI.btnThrow.disabled = disabled;
+            UI.btnThrow.classList.toggle('ready-glow', !disabled);
+
+            // 黃金巨蟒彈藥與每 100 顆進度條
+            UI.btnPythonAmmo.textContent = state.pythonAmmo;
+            const pyDisabled = (state.pythonAmmo <= 0 || state.mode !== 'playing');
+            UI.btnPython.disabled = pyDisabled;
+            UI.btnPython.classList.toggle('python-ready-glow', !pyDisabled);
+
+            const mod = state.totalOreMined % 100;
+            const pct = (mod / 100) * 100;
+            const label = `${mod}/100`;
+            if (UI.pythonProgressText) UI.pythonProgressText.textContent = label;
+            if (UI.pythonProgressBar) UI.pythonProgressBar.style.width = `${pct}%`;
+            if (UI.pythonProgressTextMobile) UI.pythonProgressTextMobile.textContent = label;
+            if (UI.pythonProgressBarMobile) UI.pythonProgressBarMobile.style.width = `${pct}%`;
+        }
+
+        function launchGoldenPython() {
+            if (state.mode !== 'playing' || state.pythonAmmo <= 0) return;
+            sfx.init();
+            sfx.playPythonLaunch();
+            state.pythonAmmo -= 1;
+            updateAmmoUI();
+
+            const startX = cw * 0.5;
+            const startY = ch * 0.72;
+            const targetX = cw * 0.5;
+            const targetY = ch * 0.28;
+            state.pythonProjectiles.push({
+                t: 0,
+                duration: 0.72,
+                sx: startX, sy: startY,
+                tx: targetX, ty: targetY,
+                phase: 0
+            });
+            spawnFloatText(startX, startY - 46, "🐍 黃金巨蟒出擊！", "#ca8a04");
+        }
+
+        function throwMine() {
+            if (state.mode !== 'playing' || state.mineAmmo <= 0) return;
+            sfx.init();
+            sfx.playThrow();
+            state.mineAmmo -= 1;
+            updateAmmoUI();
+
+            const startX = cw * 0.5;
+            const startY = ch * 0.72;
+            const targetX = cw * 0.5;
+            const targetY = ch * 0.30;
+            state.projectiles.push({
+                t: 0,
+                duration: 0.4,
+                sx: startX, sy: startY,
+                tx: targetX, ty: targetY,
+                rot: 0,
+                trail: []
+            });
+            spawnFloatText(startX, startY - 36, "吃我一記黃金礦！", "#78350f");
+        }
+
+        function triggerTruckUlt() {
+            if (state.mode !== 'playing') return;
+            sfx.init();
+            sfx.playTruckBoom();
+            sfx.playScream();
+
+            state.mode = 'truck';
+            state.truckActive = true;
+            state.truckX = -280;
+            state.truckTimer = 2.6;
+            state.deathReason = '發動自爆卡車拖同學下水';
+            state.draggedCount = state.classmates.length;
+            setPhone(false);
+            setMine(false);
+
+            UI.flashLayer.classList.remove('hidden', 'flash-overlay');
+            void UI.flashLayer.offsetWidth;
+            UI.flashLayer.classList.add('flash-overlay');
+            triggerScreenShake();
+
+            UI.screamBubble.textContent = "自爆卡車！！啊——！！";
+            UI.screamBubble.classList.remove('hidden');
+
+            for (const c of state.classmates) {
+                c.caught = true;
+                c.action = Math.random() < 0.5 ? 'phone' : 'mine';
+            }
+            state.teacherState = 'watching';
+            updateStatusBadge();
+            UI.teacherBubbleTag.textContent = "💥 全班毀滅！";
+            UI.teacherDialogue.textContent = DIALOGUES_TRUCK[0];
+            UI.teacherBubble.classList.remove('hidden');
+            spawnParticles(cw * 0.5, ch * 0.65, ['💥', '🔥', '🚚', '💩', '😱'], 16);
+        }
+
+        function triggerScreenShake() {
+            UI.wrapper.classList.remove('shake-anim');
+            void UI.wrapper.offsetWidth;
+            UI.wrapper.classList.add('shake-anim');
+        }
+
+        function bindHoldButton(btn, onChange) {
+            const start = (e) => { e.preventDefault(); sfx.init(); onChange(true); };
+            const end = (e) => { e.preventDefault(); onChange(false); };
+            btn.addEventListener('pointerdown', start);
+            btn.addEventListener('pointerup', end);
+            btn.addEventListener('pointercancel', end);
+            btn.addEventListener('pointerleave', end);
+            btn.addEventListener('contextmenu', e => e.preventDefault());
+        }
+
+        bindHoldButton(UI.btnPhone, setPhone);
+        bindHoldButton(UI.btnMine, setMine);
+        UI.btnThrow.addEventListener('click', (e) => { e.preventDefault(); throwMine(); });
+        UI.btnPython.addEventListener('click', (e) => { e.preventDefault(); launchGoldenPython(); });
+        UI.btnTruck.addEventListener('click', (e) => { e.preventDefault(); triggerTruckUlt(); });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.repeat) return;
+            const k = e.key.toLowerCase();
+            if (k === 'z' || k === 'a' || k === 'arrowleft') { sfx.init(); setPhone(true); }
+            if (k === 'x' || k === 'd' || k === 'arrowright') { sfx.init(); setMine(true); }
+            if (k === 'c' || k === ' ' || k === 'arrowup') { e.preventDefault(); throwMine(); }
+            if (k === 'f' || k === 'w') { e.preventDefault(); launchGoldenPython(); }
+            if (k === 'e' || k === 'shift' || k === 'arrowdown') { e.preventDefault(); triggerTruckUlt(); }
+        });
+        window.addEventListener('keyup', (e) => {
+            const k = e.key.toLowerCase();
+            if (k === 'z' || k === 'a' || k === 'arrowleft') setPhone(false);
+            if (k === 'x' || k === 'd' || k === 'arrowright') setMine(false);
+        });
+
+        UI.muteBtn.addEventListener('click', () => {
+            sfx.init();
+            UI.muteBtn.textContent = sfx.toggleMute() ? '🔇' : '🔊';
+        });
+        document.getElementById('start-btn').addEventListener('click', startGame);
+        document.getElementById('restart-btn').addEventListener('click', startGame);
+
+        // ==========================================
+        // 5. 遊戲流程控制
+        // ==========================================
+        function startGame() {
+            sfx.init();
+            state.mode = 'playing';
+            state.score = 0;
+            state.hearts = 3;
+            state.mineCount = 0;
+            state.totalOreMined = 0;
+            state.pythonAmmo = 0;
+            state.pythonHits = 0;
+            state.mineProgress = 0;
+            state.mineAmmo = 1;
+            state.throwHits = 0;
+            state.mineCombo = 0;
+            state.itch = 15;
+            state.deathReason = '普通被抓';
+            state.draggedCount = 0;
+            state.isPhone = false;
+            state.isMine = false;
+            state.teacherState = 'writing';
+            state.teacherTimer = 2.6;
+            state.stunTimer = 0;
+            state.teacherStunTimer = 0;
+            state.teacherIsKO = false;
+            state.projectiles = [];
+            state.pythonProjectiles = [];
+            state.shockwaves = [];
+            state.splats = [];
+            state.truckActive = false;
+            state.classmates = createClassmates();
+            state.particles = [];
+            state.floatTexts = [];
+            state.caughtCooldown = 0;
+
+            UI.startScreen.classList.add('hidden');
+            UI.gameoverScreen.classList.add('hidden');
+            UI.teacherBubble.classList.add('hidden');
+            UI.screamBubble.classList.add('hidden');
+            UI.flashLayer.classList.add('hidden');
+            updateHeartsUI();
+            updateAmmoUI();
+            updateStatusBadge();
+            UI.score.textContent = '0';
+        }
+
+        function updateHeartsUI() {
+            let html = '';
+            for (let i = 0; i < 3; i++) {
+                html += i < state.hearts ? '<span>❤️</span>' : '<span class="opacity-25 grayscale">🖤</span>';
+            }
+            UI.hearts.innerHTML = html;
+        }
+
+        function updateStatusBadge() {
+            const b = UI.statusBadge, d = UI.statusDot, t = UI.statusText;
+            if (state.teacherIsKO) {
+                b.className = "px-3 py-1 rounded-full text-xs sm:text-sm font-black border-[3px] shadow-sm flex items-center gap-1.5 bg-yellow-100 border-amber-500 text-amber-900 animate-pulse";
+                d.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
+                t.textContent = `昏倒 ${state.teacherStunTimer.toFixed(1)}s`;
+            } else if (state.teacherState === 'stunned') {
+                b.className = "px-3 py-1 rounded-full text-xs sm:text-sm font-black border-[3px] shadow-sm flex items-center gap-1.5 bg-purple-100 border-purple-600 text-purple-800 animate-pulse";
+                d.className = "w-2.5 h-2.5 rounded-full bg-purple-600";
+                t.textContent = `麻痺中 ${state.stunTimer.toFixed(1)}s`;
+            } else if (state.teacherState === 'writing' || state.teacherState === 'fake') {
+                b.className = "px-3 py-1 rounded-full text-xs sm:text-sm font-black border-[3px] shadow-sm flex items-center gap-1.5 bg-emerald-100 border-emerald-600 text-emerald-800";
+                d.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+                t.textContent = "安全寫板書";
+            } else if (state.teacherState === 'warning') {
+                b.className = "px-3 py-1 rounded-full text-xs sm:text-sm font-black border-[3px] shadow-sm flex items-center gap-1.5 bg-amber-100 border-amber-500 text-amber-800 animate-pulse";
+                d.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
+                t.textContent = "準備轉頭！";
+            } else if (state.teacherState === 'watching') {
+                b.className = "px-3 py-1 rounded-full text-xs sm:text-sm font-black border-[3px] shadow-sm flex items-center gap-1.5 bg-red-100 border-red-600 text-red-800";
+                d.className = "w-2.5 h-2.5 rounded-full bg-red-600 animate-ping";
+                t.textContent = "老師在看！";
+            }
+        }
+
+        function spawnParticles(x, y, emojis, count = 3) {
+            for (let i = 0; i < count; i++) {
+                state.particles.push({
+                    x: x + (Math.random() - 0.5) * 52,
+                    y: y + (Math.random() - 0.5) * 24,
+                    vx: (Math.random() - 0.5) * 130,
+                    vy: -80 - Math.random() * 100,
+                    life: 1,
+                    emoji: emojis[Math.floor(Math.random() * emojis.length)],
+                    size: 16 + Math.random() * 14
+                });
+            }
+        }
+        function spawnFloatText(x, y, text, color) {
+            state.floatTexts.push({ x, y, text, color, life: 1 });
+        }
+
+        function triggerCaught(reason = '普通被抓') {
+            state.mode = 'caught';
+            state.hearts -= 1;
+            state.deathReason = reason;
+            state.caughtCooldown = 1.9;
+            sfx.playScream();
+            updateHeartsUI();
+            triggerScreenShake();
+
+            let pool = DIALOGUES_PHONE;
+            if (reason === '癢到受不了扭動被抓') pool = DIALOGUES_ITCH;
+            else if (state.isPhone && state.isMine) pool = DIALOGUES_BOTH;
+            else if (state.isMine) pool = DIALOGUES_MINE;
+
+            UI.teacherBubbleTag.textContent = "⚠️ 被抓包了！警告 -1";
+            UI.teacherDialogue.textContent = pool[Math.floor(Math.random() * pool.length)];
+            UI.teacherBubble.classList.remove('hidden');
+
+            UI.screamBubble.textContent = "啊——！！";
+            UI.screamBubble.classList.remove('hidden');
+
+            setPhone(false);
+            setMine(false);
+            updateAmmoUI();
+        }
+
+        function getTitleByStats() {
+            if (state.deathReason.includes('自爆卡車')) return "🚚💥 自爆卡車司機・同歸於盡的黃金礦工";
+            if (state.pythonHits >= 1) return "🐍👑 黃金巨蟒召喚師";
+            if (state.throwHits >= 3) return "💩⚡ 丟礦神射手";
+            if (state.score >= 800) return "🏆 飛機頭教室影帝";
+            if (state.mineCount >= 50) return "⛏️ 傳說級黃金礦工";
+            if (state.score >= 350) return "😎 摸魚時間管理大師";
+            return "🐣 剛轉來的飛機頭少年";
+        }
+
+        function showGameOver() {
+            state.mode = 'gameover';
+            UI.teacherBubble.classList.add('hidden');
+            UI.screamBubble.classList.add('hidden');
+            updateAmmoUI();
+
+            if (state.score > state.bestScore) {
+                state.bestScore = Math.floor(state.score);
+                localStorage.setItem('classroom_goldminer_best', state.bestScore);
+            }
+            UI.best.textContent = state.bestScore;
+            UI.endScore.textContent = Math.floor(state.score);
+            UI.endMineCount.textContent = state.mineCount;
+            UI.endThrowHits.textContent = state.throwHits + " 次";
+            UI.endDragged.textContent = state.draggedCount + " 位";
+            UI.endTitle.textContent = getTitleByStats();
+            UI.endReason.textContent = "結算原因：" + state.deathReason;
+
+            if (state.deathReason.includes('自爆卡車')) {
+                UI.endIcon.textContent = "🚚💥";
+                UI.endHeading.textContent = "全班一起被抓包啦！";
+            } else {
+                UI.endIcon.textContent = "📋";
+                UI.endHeading.textContent = "記滿三次警告！";
+            }
+            UI.gameoverScreen.classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 6. 遊戲主邏輯更新 (Update)
+        // ==========================================
+        function updateClassmates(dt) {
+            for (const c of state.classmates) {
+                if (state.teacherState === 'watching') {
+                    if (c.action !== 'idle') {
+                        if (Math.random() < 0.04) {
+                            c.caught = true;
+                            spawnFloatText(cw * (0.5 + c.relX), ch * 0.58, `${c.name}: 啊我完了!`, '#dc2626');
+                        } else {
+                            c.action = 'idle';
+                            c.caught = false;
+                        }
+                    }
+                } else if (state.teacherState === 'warning') {
+                    if (Math.random() < 0.06) c.action = 'idle';
+                } else {
+                    c.caught = false;
+                    c.timer -= dt;
+                    if (c.timer <= 0) {
+                        c.timer = 1.2 + Math.random() * 2.0;
+                        const r = Math.random();
+                        c.action = r < 0.4 ? 'phone' : (r < 0.75 ? 'mine' : 'idle');
+                    }
+                }
+            }
+        }
+
+        function update(dt) {
+            state.animTime += dt;
+
+            // 浮塵飄動
+            for (const d of dustMotes) {
+                d.y -= d.speed * dt * 0.4;
+                d.x += Math.sin(state.animTime * 0.8 + d.phase) * 0.004 * dt;
+                if (d.y < 0) { d.y = 1; d.x = Math.random(); }
+            }
+
+            // 粒子與浮動文字
+            for (let i = state.particles.length - 1; i >= 0; i--) {
+                const p = state.particles[i];
+                p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 190 * dt;
+                p.life -= dt * 1.35;
+                if (p.life <= 0) state.particles.splice(i, 1);
+            }
+            for (let i = state.floatTexts.length - 1; i >= 0; i--) {
+                const f = state.floatTexts[i];
+                f.y -= 54 * dt; f.life -= dt * 1.15;
+                if (f.life <= 0) state.floatTexts.splice(i, 1);
+            }
+            for (let i = state.splats.length - 1; i >= 0; i--) {
+                state.splats[i].life -= dt * 0.7;
+                if (state.splats[i].life <= 0) state.splats.splice(i, 1);
+            }
+            for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+                const sw = state.shockwaves[i];
+                sw.r += 340 * dt;
+                sw.life -= dt * 1.4;
+                if (sw.life <= 0) state.shockwaves.splice(i, 1);
+            }
+
+            // 自爆卡車演出
+            if (state.mode === 'truck') {
+                state.truckX += cw * 1.15 * dt;
+                state.truckTimer -= dt;
+                if (Math.random() < 0.5) {
+                    spawnParticles(state.truckX - 60, ch * 0.72, ['🔥', '💨', '✨'], 1);
+                }
+                if (state.truckTimer <= 0) {
+                    state.truckActive = false;
+                    showGameOver();
+                }
+                return;
+            }
+
+            // 丟礦拋物線
+            for (let i = state.projectiles.length - 1; i >= 0; i--) {
+                const pr = state.projectiles[i];
+                pr.t += dt / pr.duration;
+                pr.rot += dt * 14;
+                const x = pr.sx + (pr.tx - pr.sx) * pr.t;
+                const arc = Math.sin(pr.t * Math.PI) * 115;
+                const y = pr.sy + (pr.ty - pr.sy) * pr.t - arc;
+                pr.trail.push({ x, y });
+                if (pr.trail.length > 9) pr.trail.shift();
+
+                if (pr.t >= 1) {
+                    state.projectiles.splice(i, 1);
+                    // 如果老師已經被黃金巨蟒昏倒 10 秒，就只加分不縮短時間
+                    if (!state.teacherIsKO) {
+                        state.teacherState = 'stunned';
+                        state.stunTimer = 2.0;
+                    }
+                    state.throwHits += 1;
+                    state.score += 50;
+                    state.splats.push({ x: pr.tx, y: pr.ty, life: 1.4 });
+                    sfx.playStunHit();
+                    triggerScreenShake();
+                    updateStatusBadge();
+                    spawnParticles(pr.tx, pr.ty, ['💩', '⚡', '💫', '✨'], 10);
+                    spawnFloatText(pr.tx, pr.ty - 36, state.teacherIsKO ? "追加攻擊！+50" : "麻痺 2 秒！+50", "#9333ea");
+                }
+            }
+
+            // 黃金巨蟒（長條屎）拋物線飛行
+            for (let i = state.pythonProjectiles.length - 1; i >= 0; i--) {
+                const py = state.pythonProjectiles[i];
+                py.t += dt / py.duration;
+                py.phase += dt * 18;
+
+                if (Math.random() < 0.75) {
+                    const hx = py.sx + (py.tx - py.sx) * Math.min(py.t, 1);
+                    const hy = py.sy + (py.ty - py.sy) * Math.min(py.t, 1) - Math.sin(Math.min(py.t, 1) * Math.PI) * 90;
+                    spawnParticles(hx, hy, ['✨', '⭐', '💛'], 1);
+                }
+
+                if (py.t >= 1) {
+                    state.pythonProjectiles.splice(i, 1);
+                    state.teacherIsKO = true;
+                    state.teacherStunTimer = 10.0;
+                    state.teacherState = 'ko';
+                    state.stunTimer = 0;
+                    state.pythonHits += 1;
+                    state.score += 200;
+                    state.splats.push({ x: py.tx, y: py.ty, life: 2.2 });
+                    state.shockwaves.push({ x: py.tx, y: py.ty, r: 16, life: 1 });
+                    sfx.playPythonKO();
+                    triggerScreenShake();
+                    UI.flashLayer.classList.remove('hidden', 'flash-overlay');
+                    void UI.flashLayer.offsetWidth;
+                    UI.flashLayer.classList.add('flash-overlay');
+                    updateStatusBadge();
+                    spawnParticles(py.tx, py.ty, ['🐍', '💛', '✨', '💫', '⭐', '💩'], 18);
+                    spawnFloatText(py.tx, py.ty - 50, "黃金巨蟒暴擊！昏倒 10 秒！+200", "#ca8a04");
+                }
+            }
+
+            if (state.mode === 'caught') {
+                state.caughtCooldown -= dt;
+                if (state.caughtCooldown <= 0) {
+                    UI.teacherBubble.classList.add('hidden');
+                    UI.screamBubble.classList.add('hidden');
+                    if (state.hearts <= 0) {
+                        showGameOver();
+                    } else {
+                        state.mode = 'playing';
+                        state.teacherState = 'writing';
+                        state.teacherTimer = 2.4;
+                        updateStatusBadge();
+                        updateAmmoUI();
+                    }
+                }
+                return;
+            }
+
+            if (state.mode !== 'playing') return;
+
+            const difficulty = Math.min(state.score / 500, 1.5);
+
+            // 老師 AI
+            if (state.teacherIsKO) {
+                state.teacherStunTimer -= dt;
+                updateStatusBadge();
+                if (Math.random() < 0.04) {
+                    spawnFloatText(cw / 2 + (Math.random() - 0.5) * 40, ch * 0.22, Math.random() < 0.5 ? "Zzz..." : "昏!", "#a16207");
+                }
+                if (state.teacherStunTimer <= 0) {
+                    state.teacherIsKO = false;
+                    state.teacherStunTimer = 0;
+                    state.teacherState = 'writing';
+                    state.teacherTimer = 2.2;
+                    updateStatusBadge();
+                }
+            } else if (state.teacherState === 'stunned') {
+                state.stunTimer -= dt;
+                updateStatusBadge();
+                if (state.stunTimer <= 0) {
+                    state.teacherState = 'writing';
+                    state.teacherTimer = 2.0;
+                    updateStatusBadge();
+                }
+            } else {
+                state.teacherTimer -= dt;
+                if (state.teacherState === 'writing') {
+                    state.chalkX = Math.sin(state.animTime * 4) * 38;
+                    if (state.teacherTimer <= 0) {
+                        if (Math.random() < Math.min(0.15 + difficulty * 0.2, 0.38)) {
+                            state.teacherState = 'fake';
+                            state.teacherTimer = 0.45;
+                            sfx.playFakeWarning();
+                        } else {
+                            state.teacherState = 'warning';
+                            state.teacherTimer = Math.max(0.55, 1.15 - difficulty * 0.35);
+                            sfx.playWarning();
+                            updateStatusBadge();
+                        }
+                    }
+                } else if (state.teacherState === 'fake') {
+                    if (state.teacherTimer <= 0) {
+                        state.teacherState = 'writing';
+                        state.teacherTimer = Math.max(1.2, 2.5 - difficulty * 0.6) + Math.random();
+                        updateStatusBadge();
+                    }
+                } else if (state.teacherState === 'warning') {
+                    if (state.teacherTimer <= 0) {
+                        state.teacherState = 'watching';
+                        state.teacherTimer = 1.0 + Math.random() * 0.8;
+                        updateStatusBadge();
+                    }
+                } else if (state.teacherState === 'watching') {
+                    if (state.isPhone || state.isMine) {
+                        triggerCaught('普通被抓');
+                        return;
+                    }
+                    if (state.teacherTimer <= 0) {
+                        state.teacherState = 'writing';
+                        state.teacherTimer = Math.max(1.3, 2.8 - difficulty * 0.8) + Math.random() * 1.2;
+                        updateStatusBadge();
+                    }
+                }
+            }
+
+            updateClassmates(dt);
+
+            const multiplier = (state.isPhone && state.isMine) ? 2 : 1;
+            UI.comboBadge.classList.toggle('hidden', multiplier < 2);
+
+            if (state.isPhone) {
+                state.score += 15 * multiplier * dt;
+                state.phoneTick -= dt;
+                if (state.phoneTick <= 0) {
+                    state.phoneTick = 0.22;
+                    sfx.playPhoneTap();
+                    spawnParticles(cw * 0.42, ch * 0.68, ['📱', '✨', '😆'], 1);
+                    spawnFloatText(cw * 0.42, ch * 0.59, multiplier === 2 ? "+雙倍!" : "+快樂", "#2563eb");
+                }
+            }
+
+            if (state.isMine) {
+                state.itch = Math.max(0, state.itch - 45 * dt);
+                state.score += 17 * multiplier * dt;
+                state.mineTick -= dt;
+                if (state.mineTick <= 0) {
+                    state.mineTick = 0.26;
+                    state.mineCount += 1;
+                    state.totalOreMined += 1;
+                    if (state.totalOreMined > 0 && state.totalOreMined % 100 === 0) {
+                        state.pythonAmmo += 1;
+                        sfx.playPythonLaunch();
+                        spawnParticles(cw * 0.5, ch * 0.62, ['🐍', '✨', '💛', '⭐'], 12);
+                        spawnFloatText(cw * 0.5, ch * 0.48, "滿100顆！獲得 🐍 黃金巨蟒 +1!", "#ca8a04");
+                    }
+                    state.mineProgress += 1;
+                    if (state.mineProgress >= 3) {
+                        state.mineProgress = 0;
+                        state.mineAmmo += 1;
+                        spawnFloatText(cw * 0.56, ch * 0.55, "獲得 💩 礦彈藥 +1!", "#78350f");
+                    }
+                    updateAmmoUI();
+                    sfx.playMinePop();
+                    spawnParticles(cw * 0.56, ch * 0.78, ['💎', '✨', '💩'], 1);
+                    spawnFloatText(cw * 0.56, ch * 0.65, `挖礦 x${state.mineCombo}`, "#db2777");
+                }
+            } else {
+                state.itch = Math.min(100, state.itch + (11 + difficulty * 3) * dt);
+            }
+
+            if (state.itch >= 95) {
+                state.itchPenaltyTick -= dt;
+                if (state.itchPenaltyTick <= 0) {
+                    state.itchPenaltyTick = 0.55;
+                    state.score = Math.max(0, state.score - 6);
+                    sfx.playItchAlert();
+                    spawnFloatText(cw * 0.5, ch * 0.68, "好癢扭動! -6", "#ef4444");
+                    if (state.teacherState === 'watching') {
+                        triggerCaught('癢到受不了扭動被抓');
+                        return;
+                    }
+                }
+            }
+
+            UI.score.textContent = Math.floor(state.score);
+            UI.itchBar.style.width = `${state.itch}%`;
+            if (state.itch < 40) { UI.itchText.textContent = "舒服 ~"; UI.itchIcon.textContent = "🍑"; }
+            else if (state.itch < 75) { UI.itchText.textContent = "有點癢..."; UI.itchIcon.textContent = "😣"; }
+            else { UI.itchText.textContent = "快受不了！快挖礦！"; UI.itchIcon.textContent = "🔥"; }
+        }
+
+        // ==========================================
+        // 7. 美術升級：動畫風 2D 教室繪製 (Draw)
+        // ==========================================
+        function drawRoundRect(x, y, w, h, r, fill, stroke, lineWidth = 3) {
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, r);
+            if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+            if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+        }
+
+        function drawNameTag(x, y, text, bgColor, textColor, borderColor = '#78350f') {
+            ctx.save();
+            ctx.font = '900 11px "Noto Sans TC"';
+            const tw = ctx.measureText(text).width + 14;
+            drawRoundRect(x - tw / 2, y - 10, tw, 19, 9.5, bgColor, borderColor, 2);
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y - 0.5);
+            ctx.restore();
+        }
+
+        function drawClassroomEnv() {
+            const wallH = ch * 0.57;
+            // 牆面暖陽漸層
+            const wallGrad = ctx.createLinearGradient(0, 0, cw, wallH);
+            wallGrad.addColorStop(0, '#fff7ed');
+            wallGrad.addColorStop(0.55, '#fef3c7');
+            wallGrad.addColorStop(1, '#fde68a');
+            ctx.fillStyle = wallGrad;
+            ctx.fillRect(0, 0, cw, wallH);
+
+            // 護牆木板 (Wainscoting)
+            const wainsY = wallH * 0.78;
+            ctx.fillStyle = '#e7c9a1';
+            ctx.fillRect(0, wainsY, cw, wallH - wainsY);
+            ctx.fillStyle = '#b45309';
+            ctx.fillRect(0, wainsY, cw, 4);
+
+            // 木質地板 (透視線條)
+            const floorGrad = ctx.createLinearGradient(0, wallH, 0, ch);
+            floorGrad.addColorStop(0, '#d9a066');
+            floorGrad.addColorStop(1, '#b57b42');
+            ctx.fillStyle = floorGrad;
+            ctx.fillRect(0, wallH, cw, ch - wallH);
+            ctx.strokeStyle = 'rgba(92, 45, 12, 0.22)';
+            ctx.lineWidth = 2;
+            const planks = 9;
+            for (let i = 0; i <= planks; i++) {
+                const topX = (cw / planks) * i;
+                const botX = cw * 0.5 + (topX - cw * 0.5) * 1.45;
+                ctx.beginPath();
+                ctx.moveTo(topX, wallH);
+                ctx.lineTo(botX, ch);
+                ctx.stroke();
+            }
+            for (let j = 1; j <= 3; j++) {
+                const fy = wallH + (ch - wallH) * (j * 0.25);
+                ctx.beginPath(); ctx.moveTo(0, fy); ctx.lineTo(cw, fy); ctx.stroke();
+            }
+            // 踢腳板
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(0, wallH - 3, cw, 8);
+
+            // 左側窗戶 (窗外藍天、白雲、樹梢)
+            const winX = cw * 0.015;
+            const winY = ch * 0.06;
+            const winW = Math.min(cw * 0.14, 96);
+            const winH = wallH * 0.68;
+            if (cw >= 460) {
+                ctx.save();
+                drawRoundRect(winX, winY, winW, winH, 6, null, '#78350f', 4);
+                ctx.beginPath(); ctx.roundRect(winX, winY, winW, winH, 6); ctx.clip();
+                const sky = ctx.createLinearGradient(0, winY, 0, winY + winH);
+                sky.addColorStop(0, '#38bdf8');
+                sky.addColorStop(0.7, '#bae6fd');
+                sky.addColorStop(1, '#dcfce7');
+                ctx.fillStyle = sky;
+                ctx.fillRect(winX, winY, winW, winH);
+                // 白雲
+                const cloudX = winX + ((state.animTime * 8) % (winW + 40)) - 20;
+                ctx.fillStyle = 'rgba(255,255,255,0.9)';
+                ctx.beginPath();
+                ctx.arc(cloudX, winY + 34, 12, 0, Math.PI * 2);
+                ctx.arc(cloudX + 12, winY + 30, 15, 0, Math.PI * 2);
+                ctx.arc(cloudX + 26, winY + 36, 11, 0, Math.PI * 2);
+                ctx.fill();
+                // 樹梢
+                ctx.fillStyle = '#22c55e';
+                ctx.beginPath();
+                ctx.arc(winX + 16, winY + winH - 12, 26, 0, Math.PI * 2);
+                ctx.arc(winX + winW - 8, winY + winH - 6, 22, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                // 窗框十字
+                ctx.strokeStyle = '#78350f'; ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(winX + winW / 2, winY); ctx.lineTo(winX + winW / 2, winY + winH);
+                ctx.moveTo(winX, winY + winH / 2); ctx.lineTo(winX + winW, winY + winH / 2);
+                ctx.stroke();
+            }
+
+            // 右上掛鐘 (會走動的指針)
+            const clockR = Math.min(20, cw * 0.036);
+            const clockX = cw - clockR - 18;
+            const clockY = ch * 0.09;
+            ctx.save();
+            ctx.beginPath(); ctx.arc(clockX, clockY, clockR, 0, Math.PI * 2);
+            ctx.fillStyle = '#fff'; ctx.fill();
+            ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3; ctx.stroke();
+            ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2;
+            const secAng = state.animTime * 0.9 - Math.PI / 2;
+            const minAng = state.animTime * 0.05 - Math.PI / 3;
+            ctx.beginPath(); ctx.moveTo(clockX, clockY);
+            ctx.lineTo(clockX + Math.cos(minAng) * clockR * 0.55, clockY + Math.sin(minAng) * clockR * 0.55);
+            ctx.stroke();
+            ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(clockX, clockY);
+            ctx.lineTo(clockX + Math.cos(secAng) * clockR * 0.72, clockY + Math.sin(secAng) * clockR * 0.72);
+            ctx.stroke();
+            ctx.restore();
+
+            // 黑板
+            const bbW = Math.min(cw * 0.76, 510);
+            const bbH = ch * 0.32;
+            const bbX = (cw - bbW) / 2;
+            const bbY = ch * 0.08;
+            // 黑板陰影
+            drawRoundRect(bbX - 8, bbY - 4, bbW + 16, bbH + 18, 14, 'rgba(120,53,15,0.22)', null);
+            // 木框
+            drawRoundRect(bbX - 8, bbY - 8, bbW + 16, bbH + 16, 12, '#b45309', '#78350f', 4);
+            // 黑板本體漸層
+            const bbGrad = ctx.createLinearGradient(bbX, bbY, bbX, bbY + bbH);
+            bbGrad.addColorStop(0, '#14532d');
+            bbGrad.addColorStop(0.5, '#166534');
+            bbGrad.addColorStop(1, '#115e59');
+            drawRoundRect(bbX, bbY, bbW, bbH, 6, bbGrad, '#052e16', 2);
+
+            // 粉筆灰痕跡
+            ctx.fillStyle = 'rgba(255,255,255,0.06)';
+            ctx.beginPath(); ctx.ellipse(bbX + bbW * 0.3, bbY + bbH * 0.45, bbW * 0.22, 22, -0.1, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(bbX + bbW * 0.7, bbY + bbH * 0.55, bbW * 0.18, 18, 0.1, 0, Math.PI * 2); ctx.fill();
+
+            // 教室標語牌
+            drawRoundRect(cw / 2 - 48, bbY - 26, 96, 20, 6, '#fef08a', '#78350f', 2);
+            ctx.fillStyle = '#78350f'; ctx.font = '900 11px "Noto Sans TC"';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('金榜題名・安靜上課', cw / 2, bbY - 16);
+
+            // 粉筆字內容
+            ctx.fillStyle = 'rgba(255,255,255,0.88)';
+            ctx.font = 'bold 14px "Noto Sans TC"';
+            ctx.textAlign = 'left';
+            ctx.fillText('1 + 1 = 2', bbX + 18, bbY + 30);
+            ctx.fillText('f(x) = x² + 87', bbX + 18, bbY + 54);
+            ctx.fillStyle = 'rgba(253,224,71,0.9)';
+            ctx.fillText('※ 禁止丟礦與自爆卡車', bbX + 18, bbY + 80);
+
+            // 講台粉筆槽
+            drawRoundRect(bbX + 12, bbY + bbH + 4, bbW - 24, 9, 4, '#92400e', '#451a03', 2);
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(bbX + 36, bbY + bbH + 2, 16, 4);
+            ctx.fillStyle = '#facc15'; ctx.fillRect(bbX + 60, bbY + bbH + 2, 14, 4);
+
+            // 陽光斜射光束 (God Rays)
+            ctx.save();
+            const rayGrad = ctx.createLinearGradient(0, 0, cw * 0.6, ch * 0.85);
+            rayGrad.addColorStop(0, 'rgba(254, 249, 195, 0.30)');
+            rayGrad.addColorStop(1, 'rgba(254, 249, 195, 0.0)');
+            ctx.fillStyle = rayGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, 0); ctx.lineTo(cw * 0.25, 0);
+            ctx.lineTo(cw * 0.72, ch); ctx.lineTo(cw * 0.2, ch);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // 飄浮陽光微塵
+            ctx.fillStyle = 'rgba(255, 251, 235, 0.65)';
+            for (const d of dustMotes) {
+                ctx.beginPath();
+                ctx.arc(d.x * cw, d.y * ch * 0.85, d.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawDesk(w, h) {
+            // 地面投影
+            ctx.fillStyle = 'rgba(69, 26, 3, 0.25)';
+            ctx.beginPath();
+            ctx.ellipse(0, h * 0.55, w * 0.54, 14, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 課桌木紋漸層
+            const dg = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
+            dg.addColorStop(0, '#f59e0b');
+            dg.addColorStop(0.65, '#d97706');
+            dg.addColorStop(1, '#b45309');
+            drawRoundRect(-w / 2, -h / 2, w, h, 11, dg, '#78350f', 3.5);
+            // 桌面邊緣高光
+            ctx.fillStyle = 'rgba(255,255,255,0.28)';
+            ctx.fillRect(-w / 2 + 10, -h / 2 + 3, w - 20, 4);
+            // 課本與筆記本
+            drawRoundRect(-w * 0.34, -h * 0.36, w * 0.34, h * 0.58, 4, '#ffffff', '#64748b', 2);
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(-w * 0.30, -h * 0.16); ctx.lineTo(-w * 0.04, -h * 0.16);
+            ctx.moveTo(-w * 0.30, -h * 0.02); ctx.lineTo(-w * 0.04, -h * 0.02);
+            ctx.stroke();
+        }
+
+        function drawClassmate(c) {
+            const cx = cw * (0.5 + c.relX);
+            const cy = ch * 0.78;
+            ctx.save();
+            ctx.translate(cx, cy);
+            if (c.caught) ctx.translate((Math.random() - 0.5) * 7, -7);
+
+            drawDesk(116, 48);
+
+            // 偷滑手機光暈
+            if (c.action === 'phone') {
+                const pg = ctx.createRadialGradient(-20, -34, 4, -20, -34, 34);
+                pg.addColorStop(0, 'rgba(96, 165, 250, 0.55)');
+                pg.addColorStop(1, 'rgba(96, 165, 250, 0)');
+                ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(-20, -34, 34, 0, Math.PI * 2); ctx.fill();
+                drawRoundRect(-29, -44, 18, 28, 4, '#1e293b', '#60a5fa', 2);
+                drawRoundRect(-26, -41, 12, 20, 2, '#93c5fd', null);
+            }
+
+            // 同學身體 (制服漸層)
+            const bg = ctx.createLinearGradient(-30, -8, 30, 44);
+            bg.addColorStop(0, c.shirt);
+            bg.addColorStop(1, c.shirtDark);
+            drawRoundRect(-30, -8, 60, 52, 16, bg, '#0f172a', 3);
+
+            // 頭部
+            const hg = ctx.createRadialGradient(-6, -34, 4, 0, -28, 24);
+            hg.addColorStop(0, '#ffedd5');
+            hg.addColorStop(1, '#fdba74');
+            ctx.fillStyle = hg;
+            ctx.beginPath(); ctx.arc(0, -28, 22, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 2.5; ctx.stroke();
+
+            // 髮型
+            ctx.fillStyle = c.hair;
+            if (c.style === 'bowl') {
+                ctx.beginPath(); ctx.arc(0, -32, 23, Math.PI, 0); ctx.fill();
+            } else {
+                ctx.beginPath();
+                ctx.moveTo(-20, -34); ctx.lineTo(-10, -56); ctx.lineTo(0, -40);
+                ctx.lineTo(12, -55); ctx.lineTo(22, -34); ctx.closePath(); ctx.fill();
+            }
+
+            if (c.caught) {
+                ctx.font = 'bold 18px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('😱', 0, -18);
+            } else if (c.action === 'mine') {
+                ctx.font = '900 11px "Noto Sans TC"';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#be185d';
+                ctx.fillText('挖礦..', 30, 18);
+            }
+
+            drawNameTag(0, -64, c.name, '#ffffff', '#1f2937', '#475569');
+            ctx.restore();
+        }
+
+        function drawTeacher(bbY, bbH) {
+            const tx = cw / 2, ty = bbY + bbH * 0.78;
+            ctx.save();
+            ctx.translate(tx, ty);
+            if (state.teacherIsKO) {
+                // 昏倒歪斜倒地姿勢
+                ctx.translate(0, 14);
+                ctx.rotate(Math.sin(state.animTime * 2.2) * 0.04 + 0.22);
+            } else if (state.teacherState === 'stunned') {
+                ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 5);
+            } else if (state.teacherState === 'fake') {
+                ctx.rotate(Math.sin(state.animTime * 40) * 0.14);
+            } else if (state.teacherState === 'warning') {
+                ctx.rotate(Math.sin(state.animTime * 28) * 0.08);
+            }
+
+            // 身體
+            const suit = state.teacherIsKO ? '#92400e' : (state.teacherState === 'stunned' ? '#7e22ce' : '#1e293b');
+            drawRoundRect(-36, 18, 72, 72, 18, suit, '#0f172a', 3.5);
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath(); ctx.moveTo(-12, 18); ctx.lineTo(12, 18); ctx.lineTo(0, 40); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath(); ctx.moveTo(-4, 24); ctx.lineTo(4, 24); ctx.lineTo(7, 52); ctx.lineTo(0, 60); ctx.lineTo(-7, 52); ctx.closePath(); ctx.fill();
+
+            // 頭部
+            const headColor = state.teacherIsKO ? '#fef08a' : (state.teacherState === 'stunned' ? '#d8b4fe' : '#fed7aa');
+            ctx.fillStyle = headColor;
+            ctx.beginPath(); ctx.arc(0, -14, 31, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 3; ctx.stroke();
+
+            if (state.teacherState === 'writing' || state.teacherState === 'fake') {
+                ctx.fillStyle = '#1f2937';
+                ctx.beginPath(); ctx.arc(0, -18, 31, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
+                ctx.fillRect(-31, -20, 62, 18);
+                ctx.fillStyle = '#fed7aa';
+                ctx.beginPath(); ctx.arc(38 + state.chalkX * 0.4, -12, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fff'; ctx.fillRect(44 + state.chalkX * 0.4, -18, 12, 5);
+            } else {
+                ctx.fillStyle = '#1f2937';
+                ctx.beginPath(); ctx.arc(0, -26, 30, Math.PI, 0); ctx.fill();
+                if (state.teacherIsKO) {
+                    // 昏倒 10 秒：誇張螺旋眼 + 吐舌 + 旋轉金星 + 大型倒數條
+                    ctx.strokeStyle = '#713f12'; ctx.lineWidth = 2.8;
+                    [-12, 12].forEach(ex => {
+                        ctx.beginPath();
+                        for (let a = 0; a < Math.PI * 4; a += 0.3) {
+                            const r = a * 0.72;
+                            const sx = ex + Math.cos(a + state.animTime * 6) * r;
+                            const sy = -14 + Math.sin(a + state.animTime * 6) * r;
+                            if (a === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+                        }
+                        ctx.stroke();
+                    });
+                    // 嘴巴張開吐舌
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI); ctx.fill();
+                    // 環繞星星
+                    const orbitAng = state.animTime * 5;
+                    ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center';
+                    for (let s = 0; s < 3; s++) {
+                        const a = orbitAng + (s * Math.PI * 2) / 3;
+                        ctx.fillText(s === 0 ? '🐍' : '⭐', Math.cos(a) * 40, -44 + Math.sin(a) * 10);
+                    }
+                    // 10 秒倒數條 (回正繪製方便閱讀)
+                    ctx.save();
+                    ctx.rotate(-0.22);
+                    drawRoundRect(-52, -78, 104, 16, 8, '#fef3c7', '#92400e', 2.5);
+                    drawRoundRect(-49, -75, 98 * Math.max(0, state.teacherStunTimer / 10), 10, 5, '#eab308', null);
+                    ctx.fillStyle = '#451a03'; ctx.font = '900 11px "Noto Sans TC"';
+                    ctx.fillText(`昏倒 ${state.teacherStunTimer.toFixed(1)}s`, 0, -84);
+                    ctx.restore();
+                } else if (state.teacherState === 'stunned') {
+                    // 麻痺 2 秒：電擊眼 + 暈眩星星 + 倒數條
+                    ctx.strokeStyle = '#3b0764'; ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(-18, -20); ctx.lineTo(-7, -11); ctx.lineTo(-18, -6);
+                    ctx.moveTo(18, -20); ctx.lineTo(7, -11); ctx.lineTo(18, -6);
+                    ctx.stroke();
+                    ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('⚡', -34, -36);
+                    ctx.fillText('⚡', 34, -36);
+                    drawRoundRect(-44, -68, 88, 12, 6, '#f3e8ff', '#6b21a8', 2);
+                    drawRoundRect(-42, -66, 84 * Math.max(0, state.stunTimer / 2), 8, 4, '#a855f7', null);
+                } else {
+                    // 轉頭瞪人：紅眼與眼鏡反光
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath(); ctx.arc(-11, -15, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.beginPath(); ctx.arc(11, -15, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#dc2626';
+                    ctx.beginPath(); ctx.arc(-11, -15, 3.2, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(11, -15, 3.2, 0, Math.PI * 2); ctx.fill();
+                    // 憤怒眉
+                    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.moveTo(-20, -25); ctx.lineTo(-4, -19);
+                    ctx.moveTo(20, -25); ctx.lineTo(4, -19);
+                    ctx.stroke();
+                    // 怒吼嘴
+                    ctx.fillStyle = '#7f1d1d';
+                    ctx.beginPath(); ctx.ellipse(0, 2, 10, 6, 0, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+
+            drawNameTag(0, -56, '老師', '#fee2e2', '#991b1b', '#b91c1c');
+            ctx.restore();
+        }
+
+        function drawProtagonist() {
+            const px = cw * 0.5;
+            const py = ch * 0.80;
+            ctx.save();
+            ctx.translate(px, py);
+            if ((state.itch > 75 && !state.isMine && state.mode === 'playing') || state.mode === 'caught' || state.mode === 'truck') {
+                ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 3);
+            }
+
+            drawDesk(182, 58);
+
+            // 偷滑手機藍光反射
+            if (state.isPhone) {
+                const g = ctx.createRadialGradient(-34, -30, 4, -34, -30, 56);
+                g.addColorStop(0, 'rgba(96, 165, 250, 0.82)');
+                g.addColorStop(1, 'rgba(96, 165, 250, 0)');
+                ctx.fillStyle = g; ctx.beginPath(); ctx.arc(-34, -30, 56, 0, Math.PI * 2); ctx.fill();
+                drawRoundRect(-46, -50, 24, 38, 5, '#0f172a', '#60a5fa', 2.5);
+                drawRoundRect(-42, -46, 16, 28, 2, '#93c5fd', null);
+            }
+
+            // 亮黃色衣服 (立體漸層 + 皺褶)
+            const shirtGrad = ctx.createLinearGradient(-42, -10, 42, 52);
+            shirtGrad.addColorStop(0, '#fde047');
+            shirtGrad.addColorStop(0.6, '#facc15');
+            shirtGrad.addColorStop(1, '#eab308');
+            drawRoundRect(-42, -10, 84, 62, 22, shirtGrad, '#854d0e', 4);
+            // 領口
+            ctx.fillStyle = '#fef9c3';
+            ctx.beginPath(); ctx.ellipse(0, -8, 16, 7, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 2.5; ctx.stroke();
+
+            // 右手 (挖礦動畫)
+            if (state.isMine) {
+                const wiggle = Math.sin(state.animTime * 28) * 6;
+                ctx.font = '900 13px "Noto Sans TC"'; ctx.textAlign = 'center';
+                ctx.fillStyle = '#be185d'; ctx.fillText('⛏️挖礦中', 58, 12 + wiggle * 0.4);
+                ctx.fillStyle = '#fed7aa'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(26 + wiggle, 34, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            } else {
+                ctx.fillStyle = '#fed7aa'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(44, -6, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
+
+            // 左手
+            ctx.fillStyle = '#fed7aa'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(state.isPhone ? -34 : -44, state.isPhone ? -22 : -6, 11, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+
+            // 頭部立體陰影
+            const faceGrad = ctx.createRadialGradient(-8, -44, 6, 0, -38, 34);
+            faceGrad.addColorStop(0, '#ffedd5');
+            faceGrad.addColorStop(1, '#fdba74');
+            ctx.fillStyle = faceGrad;
+            ctx.beginPath(); ctx.arc(0, -38, 32, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 3.5; ctx.stroke();
+
+            // 被發現時張大嘴尖叫流汗
+            if (state.mode === 'caught' || state.mode === 'truck') {
+                ctx.fillStyle = '#991b1b';
+                ctx.beginPath(); ctx.ellipse(0, -24, 14, 11, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5; ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.beginPath(); ctx.arc(-11, -38, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.arc(11, -38, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath(); ctx.arc(-11, -38, 2.5, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(11, -38, 2.5, 0, Math.PI * 2); ctx.fill();
+                ctx.font = 'bold 17px sans-serif'; ctx.fillText('💦', 28, -42);
+            } else {
+                // 平時眼神與得意表情
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath(); ctx.arc(-11, -38, 3.2, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(11, -38, 3.2, 0, Math.PI * 2); ctx.fill();
+                if (state.isPhone || state.isMine) {
+                    ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.arc(0, -29, 7, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+                }
+            }
+
+            // 超醒目誇張飛機頭 (Pompadour) + 光澤高光
+            const hairGrad = ctx.createLinearGradient(-30, -98, 48, -48);
+            hairGrad.addColorStop(0, '#0f172a');
+            hairGrad.addColorStop(0.5, '#1e293b');
+            hairGrad.addColorStop(1, '#000000');
+            ctx.fillStyle = hairGrad;
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(-30, -48);
+            ctx.quadraticCurveTo(-50, -94, 0, -100);
+            ctx.quadraticCurveTo(60, -106, 49, -62);
+            ctx.quadraticCurveTo(28, -42, -30, -48);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 飛機頭金色亮澤反光
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-14, -85);
+            ctx.quadraticCurveTo(10, -92, 30, -76);
+            ctx.stroke();
+
+            // 頭頂名牌「黃金礦工」
+            drawNameTag(0, -110, '黃金礦工', '#fef08a', '#854d0e', '#a16207');
+            ctx.restore();
+        }
+
+        function drawSpeedLines() {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+            ctx.lineWidth = 3;
+            for (let i = 0; i < 18; i++) {
+                const y = (i / 18) * ch + Math.sin(state.animTime * 40 + i) * 6;
+                const len = 80 + (i % 3) * 65;
+                const x = ((state.animTime * 1400 + i * 190) % (cw + len)) - len;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + len, y);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, cw, ch);
+
+            drawClassroomEnv();
+
+            const bbH = ch * 0.32;
+            const bbY = ch * 0.08;
+
+            // 老師轉頭警戒紅光
+            if (state.teacherState === 'watching') {
+                const grad = ctx.createRadialGradient(cw / 2, bbY + bbH * 0.65, 20, cw / 2, ch * 0.65, cw * 0.78);
+                grad.addColorStop(0, 'rgba(239, 68, 68, 0.34)');
+                grad.addColorStop(1, 'rgba(239, 68, 68, 0.0)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, cw, ch);
+            }
+
+            drawTeacher(bbY, bbH);
+
+            // 命中噴濺痕
+            for (const s of state.splats) {
+                ctx.save();
+                ctx.globalAlpha = Math.min(1, s.life);
+                ctx.fillStyle = '#713f12';
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, 18, 0, Math.PI * 2);
+                ctx.arc(s.x - 16, s.y + 8, 9, 0, Math.PI * 2);
+                ctx.arc(s.x + 18, s.y - 6, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 金色衝擊波
+            for (const sw of state.shockwaves) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, sw.life);
+                ctx.strokeStyle = '#facc15';
+                ctx.lineWidth = 8 * sw.life;
+                ctx.beginPath();
+                ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 左右同學
+            for (const c of state.classmates) drawClassmate(c);
+
+            // 主角
+            drawProtagonist();
+
+            // 飛行中的黃金巨蟒（長條屎）
+            for (const py of state.pythonProjectiles) {
+                const segCount = 16;
+                for (let i = segCount; i >= 0; i--) {
+                    const segT = Math.max(0, py.t - i * 0.026);
+                    if (segT <= 0) continue;
+                    const wave = Math.sin(py.phase - i * 0.65) * 18 * Math.sin(segT * Math.PI);
+                    const x = py.sx + (py.tx - py.sx) * segT + wave;
+                    const y = py.sy + (py.ty - py.sy) * segT - Math.sin(segT * Math.PI) * 90;
+                    const radius = i === 0 ? 22 : Math.max(9, 21 - i * 0.72);
+
+                    ctx.save();
+                    const g = ctx.createRadialGradient(x - radius * 0.3, y - radius * 0.3, 2, x, y, radius);
+                    g.addColorStop(0, '#fef9c3');
+                    g.addColorStop(0.55, '#eab308');
+                    g.addColorStop(1, '#92400e');
+                    ctx.fillStyle = g;
+                    ctx.strokeStyle = '#713f12';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // 蛇頭搞笑大眼與舌頭
+                    if (i === 0) {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.beginPath(); ctx.arc(x - 8, y - 6, 5.5, 0, Math.PI * 2); ctx.fill();
+                        ctx.beginPath(); ctx.arc(x + 8, y - 6, 5.5, 0, Math.PI * 2); ctx.fill();
+                        ctx.fillStyle = '#0f172a';
+                        ctx.beginPath(); ctx.arc(x - 8, y - 7, 2.5, 0, Math.PI * 2); ctx.fill();
+                        ctx.beginPath(); ctx.arc(x + 8, y - 7, 2.5, 0, Math.PI * 2); ctx.fill();
+                        ctx.strokeStyle = '#dc2626';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.moveTo(x, y - radius);
+                        ctx.lineTo(x, y - radius - 14);
+                        ctx.lineTo(x - 5, y - radius - 20);
+                        ctx.moveTo(x, y - radius - 14);
+                        ctx.lineTo(x + 5, y - radius - 20);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+            }
+
+            // 飛行中的礦(屎)與軌跡
+            for (const pr of state.projectiles) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(113, 63, 18, 0.45)';
+                ctx.lineWidth = 6;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                pr.trail.forEach((pt, idx) => {
+                    if (idx === 0) ctx.moveTo(pt.x, pt.y);
+                    else ctx.lineTo(pt.x, pt.y);
+                });
+                ctx.stroke();
+                ctx.restore();
+
+                const x = pr.sx + (pr.tx - pr.sx) * pr.t;
+                const arc = Math.sin(pr.t * Math.PI) * 115;
+                const y = pr.sy + (pr.ty - pr.sy) * pr.t - arc;
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(pr.rot);
+                ctx.font = '34px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('💩', 0, 0);
+                ctx.restore();
+            }
+
+            // 自爆卡車 + 漫畫速度線
+            if (state.truckActive) {
+                drawSpeedLines();
+                ctx.save();
+                ctx.translate(state.truckX, ch * 0.68);
+                // 車頭燈光束
+                const beam = ctx.createLinearGradient(100, -20, 260, -20);
+                beam.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
+                beam.addColorStop(1, 'rgba(254, 240, 138, 0)');
+                ctx.fillStyle = beam;
+                ctx.beginPath();
+                ctx.moveTo(106, -24); ctx.lineTo(260, -68); ctx.lineTo(260, 28); ctx.lineTo(106, -2);
+                ctx.closePath(); ctx.fill();
+
+                drawRoundRect(-114, -74, 154, 86, 12, '#dc2626', '#7f1d1d', 4);
+                drawRoundRect(36, -50, 74, 62, 12, '#facc15', '#854d0e', 4);
+                drawRoundRect(58, -42, 42, 26, 6, '#bae6fd', '#0369a1', 2.5);
+                ctx.fillStyle = '#1f2937';
+                ctx.beginPath(); ctx.arc(-62, 18, 22, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(62, 18, 22, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#9ca3af';
+                ctx.beginPath(); ctx.arc(-62, 18, 9, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(62, 18, 9, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fff'; ctx.font = '900 22px "Noto Sans TC"'; ctx.textAlign = 'center';
+                ctx.fillText('自爆卡車', -36, -26);
+                ctx.restore();
+            }
+
+            // 粒子與浮動文字
+            for (const p of state.particles) {
+                ctx.save(); ctx.globalAlpha = Math.max(0, p.life);
+                ctx.font = `${p.size}px sans-serif`; ctx.textAlign = 'center';
+                ctx.fillText(p.emoji, p.x, p.y); ctx.restore();
+            }
+            for (const f of state.floatTexts) {
+                ctx.save(); ctx.globalAlpha = Math.max(0, f.life);
+                ctx.font = '900 17px "Noto Sans TC"'; ctx.textAlign = 'center';
+                ctx.strokeStyle = '#fff'; ctx.lineWidth = 4;
+                ctx.strokeText(f.text, f.x, f.y);
+                ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+                ctx.restore();
+            }
+        }
+
+        // ==========================================
+        // 8. 遊戲主迴圈
+        // ==========================================
+        function loop(timestamp) {
+            if (!state.lastTime) state.lastTime = timestamp;
+            const dt = Math.min((timestamp - state.lastTime) / 1000, 0.05);
+            state.lastTime = timestamp;
+            update(dt);
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            requestAnimationFrame(loop);
+        };
+    </script>
+</body>
+</html>
